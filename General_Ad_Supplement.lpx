@@ -1,0 +1,60 @@
+#!name=通用广告SDK补强拦截
+#!desc=纯规则零MITM轻量通用去广告补强，配合 HTTPDNS 拦截器、广告平台拦截器与懂车帝广告拦截使用，补齐漏网的国内外广告联盟、激励视频与广告监测域（不拦字节通用监控）
+#!author=xiaoxiao
+#!homepage=https://github.com/pushwhitecat/loon-plugins
+#!tag=去广告
+#!system=iOS
+#!icon=https://raw.githubusercontent.com/Orz-3/mini/master/Color/Adblock.png
+#!date=2026-12-27
+
+[Rule]
+# 1. 字节穿山甲补漏（不含懂车帝专属 4 域，不含 zijieapi 通用监控）
+DOMAIN-SUFFIX,csjplatform.com,REJECT
+DOMAIN-SUFFIX,gromore.cn,REJECT
+
+# 2. 腾讯 / 百度 / 阿里广告联盟补漏（已避开淘宝返利券域名）
+DOMAIN-SUFFIX,klevin.qq.com,REJECT
+DOMAIN-SUFFIX,ad.qq.com,REJECT
+DOMAIN-SUFFIX,cpro.baidu.com,REJECT
+DOMAIN-SUFFIX,dup.baidustatic.com,REJECT
+DOMAIN-SUFFIX,atanx.alicdn.com,REJECT
+DOMAIN-SUFFIX,afpmm.alicdn.com,REJECT
+
+# 3. 国内中小 App 聚合 / 摇一摇开屏 SDK 补漏
+DOMAIN-SUFFIX,mbridge.com,REJECT
+DOMAIN-SUFFIX,mintegral.com,REJECT
+DOMAIN-SUFFIX,mintegral.net,REJECT
+DOMAIN-SUFFIX,mobvista.com,REJECT
+DOMAIN-SUFFIX,octopus-ad.com,REJECT
+DOMAIN-SUFFIX,ad-scope.com,REJECT
+DOMAIN-SUFFIX,bayescom.cn,REJECT
+DOMAIN-SUFFIX,e.kuaishou.cn,REJECT
+
+# 4. 第三方纯广告监测与归因域补漏
+DOMAIN-SUFFIX,admaster.com.cn,REJECT
+DOMAIN-SUFFIX,irs01.com,REJECT
+
+# 5. 海外 App / 游戏激励视频与程序化 RTB 广告补漏
+DOMAIN-SUFFIX,ironsrc.com,REJECT
+DOMAIN-SUFFIX,ironsrc.mobi,REJECT
+DOMAIN-SUFFIX,liftoff.io,REJECT
+DOMAIN-SUFFIX,bidmachine.io,REJECT
+DOMAIN-SUFFIX,smaato.net,REJECT
+DOMAIN-SUFFIX,chartboost.com,REJECT
+DOMAIN-SUFFIX,fyber.com,REJECT
+DOMAIN-SUFFIX,inner-active.mobi,REJECT
+DOMAIN-SUFFIX,tapjoyads.com,REJECT
+DOMAIN-SUFFIX,adcolony.com,REJECT
+DOMAIN-SUFFIX,adnxs.com,REJECT
+DOMAIN-SUFFIX,criteo.com,REJECT
+DOMAIN-SUFFIX,criteo.net,REJECT
+DOMAIN-SUFFIX,pubmatic.com,REJECT
+DOMAIN-SUFFIX,openx.net,REJECT
+DOMAIN-SUFFIX,rubiconproject.com,REJECT
+DOMAIN-SUFFIX,casalemedia.com,REJECT
+DOMAIN-SUFFIX,taboola.com,REJECT
+DOMAIN-SUFFIX,outbrain.com,REJECT
+DOMAIN-SUFFIX,ads.tiktok.com,REJECT
+DOMAIN-SUFFIX,ads-sg.tiktok.com,REJECT
+DOMAIN-SUFFIX,ads.reddit.com,REJECT
+DOMAIN-SUFFIX,ads.pinterest.com,REJECT

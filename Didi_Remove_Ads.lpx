@@ -1,0 +1,68 @@
+#!name=滴滴出行去广告
+#!desc=去除滴滴出行开屏弹窗、信息流、首页营销卡片、行程中推广、个人中心及钱包金融广告（Loon 原生 jq 零脚本版，含空值防护）
+#!author=xiaoxiao (参考 怎么肥事)
+#!homepage=https://github.com/pushwhitecat/loon-plugins
+#!tag=去广告
+#!system=iOS
+#!system_version=15
+#!loon_version=3.2.1(749)
+#!icon=https://gitlab.com/lodepuly/iconlibrary/-/raw/main/App_icon/120px/DiDi.png
+#!date=2026-12-27
+
+[Rule]
+# 拦截滴滴网关/调度探测与直连 IP 广告节点（强制回退至域名 HTTPS 以便重写生效）
+DOMAIN,gwp.xiaojukeji.com,REJECT
+IP-CIDR,113.46.225.8/32,REJECT,no-resolve
+IP-CIDR,113.46.225.9/32,REJECT,no-resolve
+IP-CIDR,116.85.1.0/32,REJECT,no-resolve
+IP-CIDR,116.85.1.17/32,REJECT,no-resolve
+IP-CIDR,116.85.1.22/32,REJECT,no-resolve
+IP-CIDR,116.85.3.25/32,REJECT,no-resolve
+IP-CIDR,116.85.3.37/32,REJECT,no-resolve
+IP-CIDR,123.207.209.39/32,REJECT,no-resolve
+IP-CIDR,123.207.209.60/32,REJECT,no-resolve
+IP-CIDR,139.199.240.12/32,REJECT,no-resolve
+IP-CIDR,139.199.240.15/32,REJECT,no-resolve
+IP-CIDR,139.199.244.6/32,REJECT,no-resolve
+IP-CIDR,139.199.244.7/32,REJECT,no-resolve
+IP-CIDR,162.14.157.2/32,REJECT,no-resolve
+IP-CIDR,162.14.157.24/32,REJECT,no-resolve
+
+[Rewrite]
+# 1. 直接拦截开屏、弹窗、气泡与信息流推广接口
+^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/getMulti\? reject-dict
+^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/xpget reject-dict
+^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/getInsActivityV2 reject-dict
+^https:\/\/ct\.xiaojukeji\.com\/agent\/v3\/feeds reject-dict
+^https:\/\/freight\.xiaojukeji\.com\/gateway reject-dict
+^https:\/\/daijia\.kuaidadi\.com:443\/gateway reject-dict
+^https:\/\/api\.udache\.com\/gulfstream\/watson\/v1\/bubble\/getBubble reject-dict
+^https:\/\/conf\.diditaxi\.com\.cn\/ota\/na\/yuantu\/infoList reject-dict
+
+# 2. 首页导航栏、营销卡片与动态配置净化
+^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/mget response-body-json-jq 'if type == "object" and (.data | type) == "object" then .data = {} else . end'
+^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d\/core response-body-json-jq 'if type == "object" and (.data | type) == "object" then (if (.data.order_cards.nav_list_card.data | type) == "array" then .data.order_cards.nav_list_card.data |= map(select(.nav_id == "dache_anycar" or .nav_id == "driverservice" or .nav_id == "bike" or .nav_id == "carmate" or .nav_id == "nav_more_v3")) else . end) | (if (.data.disorder_cards.bottom_nav_list.data | type) == "array" then .data.disorder_cards.bottom_nav_list.data |= map(select(.id == "v6x_home" or .id == "home_page" or .id == "user_center")) else . end) | (if (.data.disorder_cards.top_nav_list.data.top_nav_info | type) == "array" then .data.disorder_cards.top_nav_list.data.top_nav_info |= map(select(.name != "旅行" and .name != "车主")) else . end) else . end'
+^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d\/other\/fast response-body-json-jq 'if type == "object" and (.data | type) == "object" then (if (.data.order_cards | type) == "object" then .data.order_cards |= del(.marketing_card, .super_banner_card, .car_owner_widget_card, .widget_card) else . end) | (if (.data.disorder_cards | type) == "object" then .data.disorder_cards |= del(.communicate_card, .not_login_bottom_bar, .riding_code_card) else . end) | (if (.data.disorder_cards.car_icon.data | type) == "object" then .data.disorder_cards.car_icon.data |= del(.icon_info_new_agreement) else . end) else . end'
+^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d\/other\/slow response-body-json-jq 'if type == "object" and (.data | type) == "object" and (.data.order_cards | type) == "object" then .data.order_cards |= del(.new_loss_banner_card) else . end'
+^https:\/\/conf\.diditaxi\.com\.cn\/dynamic\/conf response-body-json-jq 'if type == "object" and (.data | type) == "object" then (.data |= del(.bottom_bar)) | (if (.data.dache_card_info | type) == "object" then .data.dache_card_info = {} else . end) else . end'
+^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v1\/oversea\/layout response-body-json-jq 'if type == "object" and (.data | type) == "object" and (.data.instances | type) == "object" then del(.data.instances.oversea_main_banner) else . end'
+^https:\/\/api\.udache\.com\/gulfstream\/porsche\/v1\/dache_homepage_layout response-body-json-jq 'if type == "object" and (.data | type) == "object" and (.data.instances | type) == "object" then del(.data.instances["xp-card-01"]) else . end'
+
+# 3. 叫车场景与行程中页面去推广
+^https:\/\/api\.udache\.com\/gulfstream\/pre-sale\/v1\/other\/pGetSceneList response-body-json-jq 'if type == "object" and (.data | type) == "object" then (if (.data.scene_list | type) == "array" then .data.scene_list |= map(select(.text != "优惠商城")) else . end) | (if (.data.show_data | type) == "array" then .data.show_data |= map(if (.scene_ids | type) == "array" then .scene_ids |= map(select(. != "scene_coupon_mall")) else . end) else . end) else . end'
+^https:\/\/api\.udache\.com\/gulfstream\/passenger-center\/v2\/other\/pInTripLayout response-body-json-jq 'if type == "object" and (.data | type) == "object" and (.data.order_components | type) == "array" then (if (.data.order_components | length) > 8 and (.data.order_components[8] | type) == "object" then del(.data.order_components[8].data) else . end) | .data.order_components |= map(select(.name != "passenger_common_casper")) else . end'
+
+# 4. 个人中心去福利、会员与金融推广卡片
+^https:\/\/common\.diditaxi\.com\.cn\/common\/v[5-9]\/usercenter\/layout response-body-json-jq 'if type == "object" and (.data | type) == "object" then (if (.data.layout.order | type) == "array" then .data.layout.order |= map(select(. == "center_base_info_card" or . == "center_order_related_card" or . == "center_wallet_finance_card")) else . end) | (if (.data.instances | type) == "object" then .data.instances |= with_entries(select(.key == "center_base_info_card" or .key == "center_order_related_card" or .key == "center_wallet_finance_card")) else . end) | (if (.data.instances.center_wallet_finance_card.data.view_info | type) == "array" then .data.instances.center_wallet_finance_card.data.view_info |= map(select(.title == "优惠卡券")) else . end) else . end'
+^https:\/\/common\.diditaxi\.com\.cn\/common\/v\d\/usercenter\/me response-body-json-jq 'if type == "object" and (.data | type) == "object" and (.data.cards | type) == "array" then .data.cards |= (map(select(.title != "天天领福利" and .title != "金融服务" and .title != "更多服务" and .title != "企业服务" and .title != "安全中心")) | map(if .tag == "wallet" then (if (.items | type) == "array" then .items |= map(select(.title == "优惠券")) else . end) | (if .card_type == 4 and (.bottom_items | type) == "array" then .bottom_items |= map(select(.title == "省钱套餐" or .title == "出行里程")) else . end) else . end)) else . end'
+
+# 5. 钱包、资产与零钱页去借贷与横幅推广
+^https:\/\/mapi\.xiaojukeji\.com\/passenger-wallet\/api\/v[\d.]+\/wallet\/homepage response-body-json-jq 'if type == "object" and (.data | type) == "object" and (.data.cardList | type) == "array" then .data.cardList |= (map(if .mcode == "index_assets_v6" and (.detailData | type) == "object" then .detailData |= (del(.myCreditLimit, .noticeList) | if (.discountList | type) == "array" then .discountList |= .[:3] else . end) else . end) | map(select(.mcode == "index_assets_v6"))) else . end'
+^https:\/\/manhattan\.webapp\.xiaojukeji\.com\/zootopia\/api\/my-assets\/get-assets-data response-body-json-jq 'if type == "object" and (.data | type) == "object" then del(.data.myQuotaModularRes, .data.banner, .data.myGuaranteeModularRes) | (if (.data.assetsData | type) == "object" then del(.data.assetsData.myQuotaModularRes, .data.assetsData.banner, .data.assetsData.myGuaranteeModularRes) else . end) else . end'
+^https:\/\/manhattan\.webapp\.xiaojukeji\.com\/zootopia\/api\/my-assets\/module-is-show response-body-json-jq 'if type == "object" then .data = [] else . end'
+^https:\/\/ddpay\.xiaojukeji\.com\/ddpay\/api\/manhattan-small-change\/get-all-config response-body-json-jq 'if type == "object" and (.data | type) == "object" then .data.result = [] else . end'
+^https:\/\/ddpay\.xiaojukeji\.com\/ddpay\/api\/manhattan-small-change\/get-apollo-config response-body-json-jq 'if type == "object" and (.data | type) == "object" and (.data.result | type) == "object" then .data.result.hideList = [] else . end'
+
+[MITM]
+# 前 10 个为重写规则对应业务域名，后 9 个为滴滴直连 IP 回退段（防止未装 HTTPDNS 拦截插件时绕过 MITM）
+hostname = res.xiaojukeji.com, ct.xiaojukeji.com, freight.xiaojukeji.com, mapi.xiaojukeji.com, manhattan.webapp.xiaojukeji.com, ddpay.xiaojukeji.com, conf.diditaxi.com.cn, common.diditaxi.com.cn, api.udache.com, daijia.kuaidadi.com, 112.53.55.225, 113.46.225.*, 116.85.*, 117.51.168.*, 120.241.142.*, 120.241.143.*, 123.207.209.*, 139.199.240.84, 162.14.157.*
