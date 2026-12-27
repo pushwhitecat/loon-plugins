@@ -1,0 +1,14 @@
+{
+	"name": "loon-plugins",
+	"compatibility_date": "2026-12-27",
+	"workers_dev": true,
+	"assets": {
+		"directory": "."
+	},
+	"observability": {
+		"enabled": true,
+		"traces": {
+			"enabled": true
+		}
+	}
+}
