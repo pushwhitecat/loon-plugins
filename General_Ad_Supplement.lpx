@@ -1,11 +1,11 @@
 #!name=通用广告SDK补强拦截
-#!desc=纯规则零MITM轻量通用去广告补强，配合 HTTPDNS 拦截器、广告平台拦截器与懂车帝广告拦截使用，补齐漏网的国内外广告联盟、激励视频与广告监测域（不拦字节通用监控）
+#!desc=纯规则零MITM轻量通用去广告补强，配合 HTTPDNS/广告平台拦截器与各 App 去广告插件使用，补齐漏网广告域、阿里 AMDC/HTTPDNS 新 IP 绕过与核心 MITM 域名 QUIC 降级（不拦字节通用监控，不动音视频 CDN）
 #!author=xiaoxiao
 #!homepage=https://github.com/pushwhitecat/loon-plugins
 #!tag=去广告
 #!system=iOS
 #!icon=https://raw.githubusercontent.com/Orz-3/mini/master/Color/Adblock.png
-#!date=2026-12-27
+#!date=2026-12-28
 
 [Rule]
 # 1. 字节穿山甲补漏（不含懂车帝专属 4 域，不含 zijieapi 通用监控）
@@ -19,6 +19,7 @@ DOMAIN-SUFFIX,cpro.baidu.com,REJECT
 DOMAIN-SUFFIX,dup.baidustatic.com,REJECT
 DOMAIN-SUFFIX,atanx.alicdn.com,REJECT
 DOMAIN-SUFFIX,afpmm.alicdn.com,REJECT
+DOMAIN,ifs.tanx.com,REJECT
 
 # 3. 国内中小 App 聚合 / 摇一摇开屏 SDK 补漏
 DOMAIN-SUFFIX,mbridge.com,REJECT
@@ -58,3 +59,26 @@ DOMAIN-SUFFIX,ads.tiktok.com,REJECT
 DOMAIN-SUFFIX,ads-sg.tiktok.com,REJECT
 DOMAIN-SUFFIX,ads.reddit.com,REJECT
 DOMAIN-SUFFIX,ads.pinterest.com,REJECT
+
+# 6. 阿里系 AMDC / HTTPDNS 防绕过补漏（拦截 106.11.25.x:80 等新 IP 调度与备用解析，防止闲鱼/淘宝绕过 MITM）
+URL-REGEX,"^https?:\/\/[^\/]+\/amdc\/mobileDispatch",REJECT
+DOMAIN,amdc.m.taobao.com,REJECT
+DOMAIN,amdc.m.goofish.com,REJECT
+DOMAIN,umc.danuoyi.alicdn.com,REJECT
+
+# 7. 已装去广告插件 MITM 核心 API 域禁用 QUIC（强制降级 TCP HTTPS 让重写生效，不动音视频/图片 CDN）
+AND,((PROTOCOL,QUIC),(DOMAIN,acs.m.goofish.com)),REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,g-acs.m.goofish.com)),REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,acs.m.taobao.com)),REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,guide-acs.m.taobao.com)),REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,api.m.jd.com)),REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,m5.amap.com)),REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,m5-zb.amap.com)),REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,ai.amap.com)),REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,info.amap.com)),REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,ccsp-egmas.sf-express.com)),REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,ucmp.sf-express.com)),REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,ad.12306.cn)),REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,mobile.12306.cn)),REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,app.5eplay.com)),REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,mp.weixin.qq.com)),REJECT
