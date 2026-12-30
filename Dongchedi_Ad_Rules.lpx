@@ -1,14 +1,18 @@
 #!name=懂车帝广告域名拦截
-#!desc=仅拦截实测抓包发现的第三方广告与归因监测域名（纯规则零 MITM，不拦字节通用监控，不影响懂车帝主业务）
+#!desc=拦截实测抓包发现的第三方广告/归因域名与奶思模块中的字节广告素材包域（纯规则零 MITM，不拦字节通用监控，不影响懂车帝主业务）
 #!author=xiaoxiao
 #!homepage=https://github.com/pushwhitecat/loon-plugins
 #!tag=去广告
 #!system=iOS
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/87/57/ed/8757ed2f-7518-8a61-7c19-e34ef49b3a94/DCDAppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
-#!date=2026-12-27
+#!date=2026-12-30
 
 [Rule]
+# 实测抓包广告与归因域名
 DOMAIN-SUFFIX,oceanengine.com,REJECT
 DOMAIN-SUFFIX,gridsumdissector.com,REJECT
 DOMAIN-SUFFIX,ctrmi.cn,REJECT
 DOMAIN,ad.toutiao.com,REJECT
+# 合并自 lanxu-space 奶思懂车帝模块（收紧为精确后缀匹配；若抖音/懂车帝出现局部图标缺失可删这两行）
+DOMAIN-SUFFIX,p3-pack.byteimg.com,REJECT
+DOMAIN-SUFFIX,p6-pack.byteimg.com,REJECT

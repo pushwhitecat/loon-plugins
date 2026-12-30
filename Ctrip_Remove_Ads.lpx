@@ -1,0 +1,16 @@
+#!name=携程去广告
+#!desc=转换自 lanxu-space 奶思携程模块（默认仅启用零 MITM 的携程广告域拦截，避开新版携程 8.47+ 对 m.ctrip.com MITM 导致的图片加载异常）
+#!author=奶思 / converted by xiaoxiao
+#!homepage=https://github.com/pushwhitecat/loon-plugins
+#!tag=去广告
+#!system=iOS
+#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/Ctrip.png
+#!date=2026-12-30
+
+[Rule]
+# 携程广告投放/埋点域名（纯规则零 MITM，不触发 SSL 校验）
+DOMAIN,ma-adx.ctrip.com,REJECT
+
+# 说明：原 Surge 模块含 m.ctrip.com 的 tripAds / getTimeZoneServerIpList 重写，
+# 但原作者已注明「8.47.0 以上版本会有部分图片加载不出来（需降级 8.40.0）」，
+# 且原模块混入了无关的 mbd.baidu.com 百度域名，此处默认不启用 m.ctrip.com MITM 以防误伤。

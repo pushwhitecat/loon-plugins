@@ -1,0 +1,27 @@
+#!name=中国电信去广告
+#!desc=转换自 lanxu-space 奶思中国电信模块：拦截 21cn 广告域/IP 及天翼云盘/电信客户端开屏动画
+#!author=奶思 / converted by xiaoxiao
+#!homepage=https://github.com/pushwhitecat/loon-plugins
+#!tag=去广告
+#!system=iOS
+#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/ChinaTelecom.png
+#!date=2026-12-30
+
+[Rule]
+# 核心 MITM 域名禁用 QUIC，防止绕过重写
+AND,((PROTOCOL,QUIC),(DOMAIN,cloud.189.cn)),REJECT-NO-DROP
+AND,((PROTOCOL,QUIC),(DOMAIN,zt-app.go189.cn)),REJECT-NO-DROP
+# 21cn / 电信广告域名与 IP 拦截
+DOMAIN,ad.21cn.com,REJECT
+DOMAIN,ad.k.21cn.com,REJECT
+DOMAIN,admarket.21cn.com,REJECT
+DOMAIN,adshows.21cn.com,REJECT
+IP-CIDR,122.229.8.47/32,REJECT,no-resolve
+IP-CIDR,122.229.29.89/32,REJECT,no-resolve
+
+[Rewrite]
+^https?:\/\/cloud\.189\.cn\/include\/splash\/ reject
+^https?:\/\/zt-app\.go189\.cn\/zt-app\/welcome\/.*?Animation reject-img
+
+[MitM]
+hostname = cloud.189.cn, zt-app.go189.cn

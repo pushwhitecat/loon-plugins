@@ -1,0 +1,30 @@
+#!name=中国移动去广告
+#!desc=转换自 lanxu-space / Tag36 中国移动纯净去广告模块（v1.3.4，不含签到任务）：去开屏、弹窗、悬浮窗、红点与推广位，内置「我的 → 我的服务 → 净化设置」开关页面
+#!author=Tag36 / converted by xiaoxiao
+#!homepage=https://github.com/pushwhitecat/loon-plugins
+#!tag=去广告
+#!system=iOS
+#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/ChinaMobile.png
+#!date=2026-12-30
+
+[Rule]
+# 核心 MITM 域名禁用 QUIC，防止绕过脚本净化
+AND,((PROTOCOL,QUIC),(DOMAIN,client.app.coc.10086.cn)),REJECT-NO-DROP
+AND,((PROTOCOL,QUIC),(DOMAIN,h.app.coc.10086.cn)),REJECT-NO-DROP
+# 广告与配置域拦截
+DOMAIN,cfgc.zztfly.com,REJECT
+DOMAIN,cfgc.flysleep.cn,REJECT
+DOMAIN,ad.mcloud.139.com,REJECT
+
+[Rewrite]
+# 净化设置与底栏图标（由自托管静态 PNG 提供）
+^https:\/\/h\.app\.coc\.10086\.cn\/cmccpure\/icon\.png$ 302 https://loon-plugins.xiaoxiao010815.workers.dev/assets/cmcc/icon.png
+^https:\/\/h\.app\.coc\.10086\.cn\/cmccpure\/comm_sel\.png$ 302 https://loon-plugins.xiaoxiao010815.workers.dev/assets/cmcc/comm_sel.png
+^https:\/\/h\.app\.coc\.10086\.cn\/cmccpure\/comm_unsel\.png$ 302 https://loon-plugins.xiaoxiao010815.workers.dev/assets/cmcc/comm_unsel.png
+
+[Script]
+http-response ^https:\/\/(client|h)\.app\.coc\.10086\.cn\/biz-orange\/(DN\/init\/startInit|DN\/init\/getNavigation|DN\/bottomNavigationService\/getNavigationInfo|DN\/homePage\/getTopAreaList|DN\/titleBar\/getIcon|DN\/multipleInterfaces\/aggregationData|DN\/myPageNew\/getMyPageNew|DN\/mypage\/getMyPageWaterFall|DH\/MyPage\/getFamilyCube|SHS\/codeTable\/getHomeCodeTableList|SHS\/codeTable\/getPointConfiqUration|DH\/toast\/august\/getToast|DH\/message_query\/index\/getLatestPushMsg|DH\/msg\/ph\/unReadTotal|DN\/searchWord\/getSearchWordInfo)(\?|$) script-path=https://raw.githubusercontent.com/Tag36/Surge/refs/heads/main/cmcc-ad-clean.js?v=1.3.4, requires-body=true, timeout=30, tag=中国移动去广告净化
+http-request ^https:\/\/h\.app\.coc\.10086\.cn\/cmccpure\/(settings|save|reset|clear_sign)(\?|$) script-path=https://raw.githubusercontent.com/Tag36/Surge/refs/heads/main/cmcc-ad-clean.js?v=1.3.4, requires-body=true, timeout=10, tag=中国移动净化设置页
+
+[MitM]
+hostname = client.app.coc.10086.cn, h.app.coc.10086.cn
