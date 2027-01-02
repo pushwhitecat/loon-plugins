@@ -1,0 +1,53 @@
+#!name=滴滴出行去广告
+#!desc=去除滴滴出行开屏弹窗、信息流、首页营销卡片、行程中推广、个人中心及钱包金融广告（Surge 原生版，与 Loon 版逻辑完全一致）
+#!category=去广告
+#!system=ios
+
+[Rule]
+# 拦截滴滴网关/调度探测与直连 IP 广告节点（强制回退至域名 HTTPS 以便重写生效）
+DOMAIN,gwp.xiaojukeji.com,REJECT
+IP-CIDR,113.46.225.8/32,REJECT,no-resolve
+IP-CIDR,113.46.225.9/32,REJECT,no-resolve
+IP-CIDR,116.85.1.0/32,REJECT,no-resolve
+IP-CIDR,116.85.1.17/32,REJECT,no-resolve
+IP-CIDR,116.85.1.22/32,REJECT,no-resolve
+IP-CIDR,116.85.3.25/32,REJECT,no-resolve
+IP-CIDR,116.85.3.37/32,REJECT,no-resolve
+IP-CIDR,123.207.209.39/32,REJECT,no-resolve
+IP-CIDR,123.207.209.60/32,REJECT,no-resolve
+IP-CIDR,139.199.240.12/32,REJECT,no-resolve
+IP-CIDR,139.199.240.15/32,REJECT,no-resolve
+IP-CIDR,139.199.244.6/32,REJECT,no-resolve
+IP-CIDR,139.199.244.7/32,REJECT,no-resolve
+IP-CIDR,162.14.157.2/32,REJECT,no-resolve
+IP-CIDR,162.14.157.24/32,REJECT,no-resolve
+
+[Map Local]
+# 1. 直接拦截开屏、弹窗、气泡与信息流推广接口（0ms 本地返回空 JSON）
+^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/getMulti\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/xpget data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/getInsActivityV2 data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/ct\.xiaojukeji\.com\/agent\/v3\/feeds data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/freight\.xiaojukeji\.com\/gateway data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/daijia\.kuaidadi\.com(?::443)?\/gateway data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/api\.udache\.com\/gulfstream\/watson\/v1\/bubble\/getBubble data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/conf\.diditaxi\.com\.cn\/ota\/na\/yuantu\/infoList data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+# 2. 首页导航栏、营销卡片与动态配置净化
+滴滴活动配置净化 = type=http-response, pattern=^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/mget, script-path=https://loon-plugins.xiaoxiao010815.workers.dev/scripts/didi_remove_ads.js, requires-body=1, max-size=-1, timeout=10
+滴滴首页与动态配置净化 = type=http-response, pattern=^https:\/\/conf\.diditaxi\.com\.cn\/(?:homepage\/(?:v\d+\/(?:core|other\/(?:fast|slow))|v1\/oversea\/layout)|dynamic\/conf), script-path=https://loon-plugins.xiaoxiao010815.workers.dev/scripts/didi_remove_ads.js, requires-body=1, max-size=-1, timeout=10
+
+# 3. 叫车场景与行程中页面去推广
+滴滴打车与行程中净化 = type=http-response, pattern=^https:\/\/api\.udache\.com\/gulfstream\/(?:porsche\/v1\/dache_homepage_layout|pre-sale\/v1\/other\/pGetSceneList|passenger-center\/v2\/other\/pInTripLayout), script-path=https://loon-plugins.xiaoxiao010815.workers.dev/scripts/didi_remove_ads.js, requires-body=1, max-size=-1, timeout=10
+
+# 4. 个人中心去福利、会员与金融推广卡片
+滴滴个人中心净化 = type=http-response, pattern=^https:\/\/common\.diditaxi\.com\.cn\/common\/(?:v[5-9]\/usercenter\/layout|v\d+\/usercenter\/me), script-path=https://loon-plugins.xiaoxiao010815.workers.dev/scripts/didi_remove_ads.js, requires-body=1, max-size=-1, timeout=10
+
+# 5. 钱包、资产与零钱页去借贷与横幅推广
+滴滴钱包首页净化 = type=http-response, pattern=^https:\/\/mapi\.xiaojukeji\.com\/passenger-wallet\/api\/v[\d.]+\/wallet\/homepage, script-path=https://loon-plugins.xiaoxiao010815.workers.dev/scripts/didi_remove_ads.js, requires-body=1, max-size=-1, timeout=10
+滴滴我的资产净化 = type=http-response, pattern=^https:\/\/manhattan\.webapp\.xiaojukeji\.com\/zootopia\/api\/my-assets\/(?:get-assets-data|module-is-show), script-path=https://loon-plugins.xiaoxiao010815.workers.dev/scripts/didi_remove_ads.js, requires-body=1, max-size=-1, timeout=10
+滴滴零钱页净化 = type=http-response, pattern=^https:\/\/ddpay\.xiaojukeji\.com\/ddpay\/api\/manhattan-small-change\/get-(?:all|apollo)-config, script-path=https://loon-plugins.xiaoxiao010815.workers.dev/scripts/didi_remove_ads.js, requires-body=1, max-size=-1, timeout=10
+
+[MITM]
+hostname = %APPEND% res.xiaojukeji.com, ct.xiaojukeji.com, freight.xiaojukeji.com, mapi.xiaojukeji.com, manhattan.webapp.xiaojukeji.com, ddpay.xiaojukeji.com, conf.diditaxi.com.cn, common.diditaxi.com.cn, api.udache.com, daijia.kuaidadi.com, 112.53.55.225, 113.46.225.*, 116.85.*, 117.51.168.*, 120.241.142.*, 120.241.143.*, 123.207.209.*, 139.199.240.84, 162.14.157.*

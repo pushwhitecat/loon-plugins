@@ -1,3 +1,11 @@
 /*.lpx
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=300
+
+/*.sgmodule
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/scripts/*.js
+  Content-Type: application/javascript; charset=utf-8
+  Cache-Control: public, max-age=300

@@ -13,3 +13,9 @@
 | 中国移动去广告 | `https://loon-plugins.xiaoxiao010815.workers.dev/CMCC_Remove_Ads.lpx` | `https://raw.githubusercontent.com/pushwhitecat/loon-plugins/main/CMCC_Remove_Ads.lpx` | 转换自 Tag36 v1.3.4 纯净化版（不含签到），内置 App 净化设置页 |
 | 中国电信去广告 | `https://loon-plugins.xiaoxiao010815.workers.dev/ChinaTelecom_Remove_Ads.lpx` | `https://raw.githubusercontent.com/pushwhitecat/loon-plugins/main/ChinaTelecom_Remove_Ads.lpx` | 转换自奶思中国电信模块，拦截 21cn 广告域/IP 与开屏动画 |
 | 中国联通去广告 | `https://loon-plugins.xiaoxiao010815.workers.dev/ChinaUnicom_Remove_Ads.lpx` | `https://raw.githubusercontent.com/pushwhitecat/loon-plugins/main/ChinaUnicom_Remove_Ads.lpx` | 转换自 Tag36 v1.3.2 纯净化版（不含签到），内置 App 净化设置页 |
+
+## Surge 原生模块
+
+| 模块 | Cloudflare 链接（推荐，推送自动更新） | GitHub Raw 备用链接 | 说明 |
+| :--- | :--- | :--- | :--- |
+| 滴滴出行去广告 | `https://loon-plugins.xiaoxiao010815.workers.dev/Didi_Remove_Ads.sgmodule` | `https://raw.githubusercontent.com/pushwhitecat/loon-plugins/main/Didi_Remove_Ads.sgmodule` | 与 Loon 版 1:1 等价：16 条规则 + 8 条 Map Local + 7 组 JS 响应净化（对应 16 路接口）+ 19 条 MITM |
